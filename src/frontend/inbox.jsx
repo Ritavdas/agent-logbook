@@ -3,7 +3,6 @@ import ForgeReconciler, {
   Badge,
   Box,
   Button,
-  ButtonGroup,
   DynamicTable,
   EmptyState,
   Heading,
@@ -65,13 +64,13 @@ function Question({ entry, onAnswer, busy }) {
         </Text>
         {entry.body ? <Text>{entry.body}</Text> : null}
         {entry.options?.length ? (
-          <ButtonGroup>
+          <Inline space="space.100" shouldWrap>
             {entry.options.map((opt) => (
               <Button key={opt} isDisabled={busy} onClick={() => onAnswer(entry.id, opt)}>
                 {opt}
               </Button>
             ))}
-          </ButtonGroup>
+          </Inline>
         ) : null}
         <Inline space="space.100" alignBlock="center">
           <Box xcss={grow}>

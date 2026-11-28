@@ -13,8 +13,9 @@ export function adfToText(node) {
   if (node.type === 'inlineCard') return node.attrs?.url || '';
   const inner = (node.content || []).map(adfToText).join('');
   switch (node.type) {
-    case 'paragraph':
     case 'heading':
+      return `\n## ${inner.trim()}\n`;
+    case 'paragraph':
     case 'codeBlock':
     case 'blockquote':
     case 'rule':

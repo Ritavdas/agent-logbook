@@ -1,6 +1,5 @@
 import * as actions from './actions';
 import { handler } from './resolvers';
-import { runMigrations as migrate } from './db';
 
 // Forge resolves handlers by named export, so each one is listed explicitly.
 export const getWorkBrief = actions.getWorkBrief;
@@ -14,4 +13,3 @@ export const answerQuestion = actions.answerQuestion;
 export const reviewDecision = actions.reviewDecision;
 export const addHumanNote = actions.addHumanNote;
 export const uiResolver = handler;
-export const runMigrations = migrate;

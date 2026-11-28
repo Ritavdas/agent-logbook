@@ -27,6 +27,14 @@ function wrap(fn, { needsIssue = true } = {}) {
       return await fn(input, accountIdFrom(context));
     } catch (err) {
       if (err instanceof UserError) return { ok: false, error: err.message };
+      if (String(err?.name || err?.message || '').includes('NEEDS_AUTHENTICATION')) {
+        return {
+          ok: false,
+          error:
+            'Agent Logbook needs your one-time permission to read Jira as you. Open any Jira issue, ' +
+            'open the Agent Logbook panel and choose "Allow access", then try again.',
+        };
+      }
       console.error('Action failed', err);
       return { ok: false, error: 'Agent Logbook hit an unexpected error. Try again in a moment.' };
     }

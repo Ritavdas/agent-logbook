@@ -11,10 +11,10 @@ modules:
         progress, blockers, questions for humans and handoffs.
 
         Use get-work-brief to explain what is happening on one issue. Use
-        list-open-questions to show what agents are waiting on; when the user
-        is viewing a project or issue, scope to that project unless they ask
-        for everything. Use summarize-agent-activity for "what did agents do
-        this week" style questions; default to 7 days.
+        list-open-questions to show what agents are waiting on; when the user is
+        viewing a project or issue, scope to that project unless they ask for
+        everything. Use summarize-agent-activity for "what did agents do this
+        week" style questions; default to 7 days.
 
         When the user answers an agent question, call answer-question with the
         numeric question id and their answer in their own words. When the user
@@ -25,8 +25,8 @@ modules:
 
         Always cite issue keys and entry ids like ABC-12 #34. Be brief. Lead
         with what needs a human. Never invent entries that the actions did not
-        return. Never answer a question on the user's behalf without them
-        saying what the answer is.
+        return. Never answer a question on the user's behalf without them saying
+        what the answer is.
       conversationStarters:
         - What are agents waiting on me for?
         - What did agents decide on this issue?
@@ -85,9 +85,9 @@ modules:
       actionVerb: CREATE
       description: >
         Record what a coding agent did on a Jira issue for human review. kind
-        "decision" for choices between real alternatives (say what was
-        rejected and why), "progress" for milestones, "blocker" when stuck
-        (notifies watchers).
+        "decision" for choices between real alternatives (say what was rejected
+        and why), "progress" for milestones, "blocker" when stuck (notifies
+        watchers).
       inputs:
         issueKey:
           title: Issue key
@@ -108,7 +108,8 @@ modules:
           title: Details
           type: string
           required: false
-          description: Reasoning, alternatives considered, and anything a reviewer should know.
+          description: Reasoning, alternatives considered, and anything a reviewer should
+            know.
         files:
           title: Files
           type: string
@@ -125,8 +126,8 @@ modules:
       actionVerb: CREATE
       description: >
         Ask the humans on a Jira issue instead of guessing about product
-        behaviour, naming, data loss or security. Notifies watchers with a
-        Jira comment; read the reply with get-answers. Offer 2 to 4 options.
+        behaviour, naming, data loss or security. Notifies watchers with a Jira
+        comment; read the reply with get-answers. Offer 2 to 4 options.
       inputs:
         issueKey:
           title: Issue key
@@ -142,7 +143,8 @@ modules:
           title: Options
           type: string
           required: false
-          description: Suggested answers separated by "|", for example "Keep v1 endpoint|Remove it now".
+          description: Suggested answers separated by "|", for example "Keep v1
+            endpoint|Remove it now".
         context:
           title: Context
           type: string
@@ -199,8 +201,8 @@ modules:
       function: open-questions-fn
       actionVerb: GET
       description: >
-        List questions from AI agents that are still waiting on a human,
-        oldest first, optionally limited to one Jira project.
+        List questions from AI agents that are still waiting on a human, oldest
+        first, optionally limited to one Jira project.
       inputs:
         projectKey:
           title: Project key
@@ -250,8 +252,8 @@ modules:
       actionVerb: UPDATE
       description: >
         Approve or flag a decision, progress or blocker entry an AI agent
-        logged. Flagged entries are shown to every agent that works on the
-        issue next, with the reason.
+        logged. Flagged entries are shown to every agent that works on the issue
+        next, with the reason.
       inputs:
         entryId:
           title: Entry id
@@ -302,13 +304,6 @@ modules:
       render: native
       title: Agent inbox
       icon: resource:static;logbook.svg
-  sql:
-    - key: main
-      engine: mysql
-  scheduledTrigger:
-    - key: schema-migrations
-      function: migrations-fn
-      interval: hour
   function:
     - key: get-work-brief-fn
       handler: index.getWorkBrief
@@ -332,8 +327,6 @@ modules:
       handler: index.addHumanNote
     - key: ui-resolver-fn
       handler: index.uiResolver
-    - key: migrations-fn
-      handler: index.runMigrations
 resources:
   - key: panel
     path: src/frontend/panel.jsx
@@ -346,12 +339,13 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:jira-user
+    - storage:app
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ari:cloud:ecosystem::app/ed681fce-d3b3-48d7-98dc-e4707e01d203
+  id: ari:cloud:ecosystem::app/9b555006-5062-4250-86d5-11b67b93cd70
   rovo:
     tag: logbook
     description: Shared logbook for AI coding agents and humans on Jira issues

@@ -3,7 +3,6 @@ import ForgeReconciler, {
   Badge,
   Box,
   Button,
-  ButtonGroup,
   Code,
   EmptyState,
   Heading,
@@ -83,13 +82,13 @@ function OpenQuestion({ entry, onAnswer, busy }) {
         </Text>
         {entry.body ? <Text>{entry.body}</Text> : null}
         {entry.options?.length ? (
-          <ButtonGroup>
+          <Inline space="space.100" shouldWrap>
             {entry.options.map((opt) => (
               <Button key={opt} isDisabled={busy} onClick={() => onAnswer(entry.id, opt)}>
                 {opt}
               </Button>
             ))}
-          </ButtonGroup>
+          </Inline>
         ) : null}
         <Inline space="space.100" alignBlock="center">
           <Box xcss={grow}>
@@ -142,7 +141,7 @@ function TimelineEntry({ entry, onReview, busy }) {
           </SectionMessage>
         ) : null}
         {reviewable && !flagging ? (
-          <ButtonGroup>
+          <Inline space="space.100" shouldWrap>
             {entry.status !== 'approved' ? (
               <Button spacing="compact" appearance="subtle" isDisabled={busy} onClick={() => onReview(entry.id, 'approve')}>
                 Looks good
@@ -158,7 +157,7 @@ function TimelineEntry({ entry, onReview, busy }) {
                 Clear review
               </Button>
             ) : null}
-          </ButtonGroup>
+          </Inline>
         ) : null}
         {flagging ? (
           <Inline space="space.100" alignBlock="center">

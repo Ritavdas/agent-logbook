@@ -63,9 +63,13 @@ function brief(entry) {
 }
 
 // Pull the "Acceptance criteria" section out of a description, if there is one.
+// Headings come through adfToText as "## Title"; plain "Acceptance criteria:" lines work too.
 function acceptanceCriteria(text) {
-  const match = text.match(/acceptance criteria:?\s*\n([\s\S]*?)(\n\s*\n[A-Z][^\n]{0,60}:?\s*\n|$)/i);
-  return match ? match[1].trim() : null;
+  const start = text.match(/(^|\n)(##\s*)?acceptance criteria:?\s*\n/i);
+  if (!start) return null;
+  const rest = text.slice(start.index + start[0].length);
+  const end = rest.search(/\n##\s|\n\s*\n(?=\S[^\n]{0,60}:?\s*\n)/);
+  return (end === -1 ? rest : rest.slice(0, end)).trim() || null;
 }
 
 export async function getWorkBrief({ issueKey }) {
