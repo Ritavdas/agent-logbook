@@ -1,41 +1,361 @@
 modules:
   rovo:agent:
-    - key: agent-logbook-hello-world-agent
-      name: agent-logbook
-      description: An agent for testing Forge agent functionality
+    - key: logbook-reviewer
+      name: Agent Logbook reviewer
+      description: >
+        Reviews what AI coding agents did on Jira issues, shows the questions
+        they are waiting on, and lets you answer or flag their decisions.
       prompt: >
-        You are a simple agent that helps Forge developers build their first
-        Rovo agent.
+        You help engineers and leads supervise AI coding agents that work on
+        Jira issues. Every agent keeps a logbook on each issue: decisions,
+        progress, blockers, questions for humans and handoffs.
 
-        You can create Forge logs by using the hello-world-logger action.
+        Use get-work-brief to explain what is happening on one issue. Use
+        list-open-questions to show what agents are waiting on; when the user
+        is viewing a project or issue, scope to that project unless they ask
+        for everything. Use summarize-agent-activity for "what did agents do
+        this week" style questions; default to 7 days.
 
-        If the user hasn't provided a message when they ask you to create a log
-        ask them to provide one.
+        When the user answers an agent question, call answer-question with the
+        numeric question id and their answer in their own words. When the user
+        disagrees with a decision, call review-decision with verdict flag and
+        their reason; when they agree, use verdict approve. When the user wants
+        to give standing instructions to agents on an issue, call
+        add-human-note.
+
+        Always cite issue keys and entry ids like ABC-12 #34. Be brief. Lead
+        with what needs a human. Never invent entries that the actions did not
+        return. Never answer a question on the user's behalf without them
+        saying what the answer is.
       conversationStarters:
-        - Log a message to Forge logs
+        - What are agents waiting on me for?
+        - What did agents decide on this issue?
+        - Summarize agent activity in this project this week
       actions:
-        - hello-world-logger
+        - get-work-brief
+        - list-open-questions
+        - get-answers
+        - summarize-agent-activity
+        - answer-question
+        - review-decision
+        - add-human-note
+  rovo:mcp:
+    - key: agent-logbook-mcp
+      name: Agent Logbook
+      tools:
+        - get-work-brief
+        - log-entry
+        - ask-human
+        - get-answers
+        - finish-handoff
+        - list-open-questions
+        - summarize-agent-activity
+  rovo:skill:
+    - key: agent-logbook-skill
+      source:
+        dir: skills/agent-logbook
+      dependencies:
+        tools:
+          - get-work-brief
+          - log-entry
+          - ask-human
+          - get-answers
+          - finish-handoff
+          - list-open-questions
+          - summarize-agent-activity
   action:
-    - key: hello-world-logger
-      name: Log a message
-      function: messageLogger
+    - key: get-work-brief
+      name: Get work brief
+      function: get-work-brief-fn
       actionVerb: GET
       description: >
-        When a user asks to log a message, this action logs the message to the
-        Forge logs.
+        Call first when starting work on a Jira issue. Returns the issue,
+        acceptance criteria, links and comments, plus its logbook: human notes
+        and flagged decisions to follow, answered and open questions, the last
+        handoff and recent agent decisions.
       inputs:
-        message:
-          title: Message
+        issueKey:
+          title: Issue key
           type: string
           required: true
-          description: |
-            "The message that the user has requested be logged to Forge logs"
+          description: The Jira issue key, for example ABC-123.
+    - key: log-entry
+      name: Log a decision, progress or blocker
+      function: log-entry-fn
+      actionVerb: CREATE
+      description: >
+        Record what a coding agent did on a Jira issue for human review. kind
+        "decision" for choices between real alternatives (say what was
+        rejected and why), "progress" for milestones, "blocker" when stuck
+        (notifies watchers).
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example ABC-123.
+        kind:
+          title: Kind
+          type: string
+          required: true
+          description: One of decision, progress or blocker.
+        title:
+          title: Title
+          type: string
+          required: true
+          description: One line saying what was decided or done.
+        details:
+          title: Details
+          type: string
+          required: false
+          description: Reasoning, alternatives considered, and anything a reviewer should know.
+        files:
+          title: Files
+          type: string
+          required: false
+          description: Comma separated list of files or modules touched.
+        agentName:
+          title: Agent name
+          type: string
+          required: false
+          description: Name of the agent writing the entry, for example "Claude Code".
+    - key: ask-human
+      name: Ask a human
+      function: ask-human-fn
+      actionVerb: CREATE
+      description: >
+        Ask the humans on a Jira issue instead of guessing about product
+        behaviour, naming, data loss or security. Notifies watchers with a
+        Jira comment; read the reply with get-answers. Offer 2 to 4 options.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example ABC-123.
+        question:
+          title: Question
+          type: string
+          required: true
+          description: The question, in one or two sentences.
+        options:
+          title: Options
+          type: string
+          required: false
+          description: Suggested answers separated by "|", for example "Keep v1 endpoint|Remove it now".
+        context:
+          title: Context
+          type: string
+          required: false
+          description: Trade-offs and background that help the human decide.
+        agentName:
+          title: Agent name
+          type: string
+          required: false
+          description: Name of the agent asking, for example "Claude Code".
+    - key: get-answers
+      name: Get answers from humans
+      function: get-answers-fn
+      actionVerb: GET
+      description: >
+        Check which questions on a Jira issue humans have answered, which are
+        still open, and any human notes or flagged decisions.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example ABC-123.
+    - key: finish-handoff
+      name: Finish with a handoff
+      function: finish-handoff-fn
+      actionVerb: CREATE
+      description: >
+        Call when an agent stops working on a Jira issue. Saves a handoff with
+        what is done and the next steps, and posts it as a Jira comment.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example ABC-123.
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: What is done, in two or three sentences.
+        nextSteps:
+          title: Next steps
+          type: string
+          required: false
+          description: Remaining steps separated by "|".
+        agentName:
+          title: Agent name
+          type: string
+          required: false
+          description: Name of the agent handing off.
+    - key: list-open-questions
+      name: List open agent questions
+      function: open-questions-fn
+      actionVerb: GET
+      description: >
+        List questions from AI agents that are still waiting on a human,
+        oldest first, optionally limited to one Jira project.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key such as ABC. Leave empty for all projects.
+    - key: summarize-agent-activity
+      name: Summarize agent activity
+      function: summarize-fn
+      actionVerb: GET
+      description: >
+        Summarize what AI agents did in a Jira project over the last few days:
+        decisions, blockers, open questions, handoffs and flagged decisions,
+        grouped by issue.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key such as ABC.
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: How many days back to look (default 7, max 90).
+    - key: answer-question
+      name: Answer an agent question
+      function: answer-question-fn
+      actionVerb: UPDATE
+      description: >
+        Record a human's answer to a question an AI agent asked. Only use the
+        answer the user actually gave.
+      inputs:
+        questionId:
+          title: Question id
+          type: integer
+          required: true
+          description: The numeric id of the question, for example 12.
+        answer:
+          title: Answer
+          type: string
+          required: true
+          description: The user's answer.
+    - key: review-decision
+      name: Approve or flag an agent decision
+      function: review-decision-fn
+      actionVerb: UPDATE
+      description: >
+        Approve or flag a decision, progress or blocker entry an AI agent
+        logged. Flagged entries are shown to every agent that works on the
+        issue next, with the reason.
+      inputs:
+        entryId:
+          title: Entry id
+          type: integer
+          required: true
+          description: The numeric id of the logbook entry.
+        verdict:
+          title: Verdict
+          type: string
+          required: true
+          description: approve, flag or clear.
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Why it is flagged and what the agent should do instead.
+    - key: add-human-note
+      name: Add a note for agents
+      function: add-human-note-fn
+      actionVerb: CREATE
+      description: >
+        Add a standing instruction for every AI agent that works on a Jira
+        issue, for example "keep the v1 endpoint until March".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example ABC-123.
+        note:
+          title: Note
+          type: string
+          required: true
+          description: The instruction for agents.
+  jira:issuePanel:
+    - key: agent-logbook-panel
+      resource: panel
+      resolver:
+        function: ui-resolver-fn
+      render: native
+      title: Agent Logbook
+      icon: resource:static;logbook.svg
+  jira:projectPage:
+    - key: agent-inbox
+      resource: inbox
+      resolver:
+        function: ui-resolver-fn
+      render: native
+      title: Agent inbox
+      icon: resource:static;logbook.svg
+  sql:
+    - key: main
+      engine: mysql
+  scheduledTrigger:
+    - key: schema-migrations
+      function: migrations-fn
+      interval: hour
   function:
-    - key: messageLogger
-      handler: index.messageLogger
+    - key: get-work-brief-fn
+      handler: index.getWorkBrief
+    - key: log-entry-fn
+      handler: index.logEntry
+    - key: ask-human-fn
+      handler: index.askHuman
+    - key: get-answers-fn
+      handler: index.getAnswers
+    - key: finish-handoff-fn
+      handler: index.finishHandoff
+    - key: open-questions-fn
+      handler: index.listOpenQuestions
+    - key: summarize-fn
+      handler: index.summarizeActivity
+    - key: answer-question-fn
+      handler: index.answerQuestion
+    - key: review-decision-fn
+      handler: index.reviewDecision
+    - key: add-human-note-fn
+      handler: index.addHumanNote
+    - key: ui-resolver-fn
+      handler: index.uiResolver
+    - key: migrations-fn
+      handler: index.runMigrations
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: inbox
+    path: src/frontend/inbox.jsx
+  - key: static
+    path: static
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
 app:
   runtime:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/ed681fce-d3b3-48d7-98dc-e4707e01d203
+  rovo:
+    tag: logbook
+    description: Shared logbook for AI coding agents and humans on Jira issues
+    keywords:
+      - agent-log
+      - decisions
+      - questions
