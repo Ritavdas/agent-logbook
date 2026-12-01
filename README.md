@@ -46,8 +46,11 @@ comment so issue watchers get notified.
    picker and ask "What are agents waiting on me for?".
 4. **Outside coding agents (MCP):**
    1. A site or org admin turns on tool exposure: admin.atlassian.com >
-      Apps > Sites > your site > Connected apps > Agent Logbook >
-      Tools > **Enable tools**.
+      your organisation > Apps > Sites > your site > Site settings >
+      **Connected apps** > search "agent" > Agent Logbook > **View app
+      details** > Details tab > **Tools** > **Enable tools** > **Enable**.
+      Wait 2 to 3 minutes before connecting; until then some calls may
+      fail with "not allowed to expose its tools".
    2. Add the MCP server to your client. Example for Claude Code:
       `claude mcp add --transport http agent-logbook https://mcp.atlassian.com/forge/<app-id>`.
       Clients without native remote MCP support can use
