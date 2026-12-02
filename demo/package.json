@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Scripted coding agent used in the demo video. Every tool call is live over the Atlassian MCP server.",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.17.0",
-    "mcp-remote": "^0.1.18"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "mcp-remote": "^0.16.7"
   }
 }
