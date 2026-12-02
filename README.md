@@ -3,6 +3,8 @@
 A shared logbook on every Jira issue for AI coding agents and the humans who
 supervise them.
 
+Demo video (3.5 min): https://youtu.be/Cc00R1IEkSk
+
 Coding agents now pick up Jira tickets. What they decided, where they got
 stuck and what they guessed disappears in a chat window, so reviewers can't
 see why the code looks the way it does, and agents guess instead of asking.
@@ -71,3 +73,7 @@ forge install --site <your-site>.atlassian.net --product jira -e development
 ```
 
 `forge lint` validates the manifest. Logs: `forge logs -e development --since 15m`.
+
+## Demo agent
+
+`demo/agent-run.mjs` is the scripted coding agent from the demo video. Only its "thinking" lines are scripted; every tool call goes live to the Agent Logbook tools on the Atlassian MCP server. Run `npm install` in `demo/`, then `node agent-run.mjs <ISSUE-KEY> start`, answer or flag in Jira, and `node agent-run.mjs <ISSUE-KEY> resume`.

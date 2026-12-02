@@ -1,0 +1,10 @@
+{
+  "name": "agent-logbook-demo-agent",
+  "private": true,
+  "type": "module",
+  "description": "Scripted coding agent used in the demo video. Every tool call is live over the Atlassian MCP server.",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "mcp-remote": "^0.1.18"
+  }
+}
